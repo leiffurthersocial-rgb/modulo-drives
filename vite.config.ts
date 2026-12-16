@@ -4,7 +4,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     assetsInlineLimit: 0,
-    chunkSizeWarningLimit: 2500,
+    chunkSizeWarningLimit: 4500,
     rollupOptions: {
       output: {
         manualChunks(id: string) {
