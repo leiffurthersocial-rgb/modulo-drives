@@ -1,0 +1,117 @@
+{
+  "sky_costa": {
+    "type": "hdri",
+    "pack": "costa",
+    "files": {
+      "hdr": "/assets/sky_costa.273003109c.hdr"
+    }
+  },
+  "sky_neon": {
+    "type": "hdri",
+    "pack": "neon",
+    "files": {
+      "hdr": "/assets/sky_neon.2b94f10467.hdr"
+    }
+  },
+  "studio": {
+    "type": "hdri",
+    "pack": "core",
+    "files": {
+      "hdr": "/assets/studio.e7cfda5f4e.hdr"
+    }
+  },
+  "asphalt": {
+    "type": "texture",
+    "pack": "core",
+    "files": {
+      "color": "/assets/asphalt.color.07305d7b46.ktx2",
+      "normal": "/assets/asphalt.normal.08b6f7f747.ktx2",
+      "orm": "/assets/asphalt.orm.8faf2a93f2.ktx2"
+    }
+  },
+  "sand": {
+    "type": "texture",
+    "pack": "costa",
+    "files": {
+      "color": "/assets/sand.color.8200f6f062.ktx2",
+      "normal": "/assets/sand.normal.f382a30ef9.ktx2",
+      "orm": "/assets/sand.orm.cc10aa49b2.ktx2"
+    }
+  },
+  "grass": {
+    "type": "texture",
+    "pack": "costa",
+    "files": {
+      "color": "/assets/grass.color.49d88376b9.ktx2",
+      "normal": "/assets/grass.normal.194a54afad.ktx2",
+      "orm": "/assets/grass.orm.74097ac39d.ktx2"
+    }
+  },
+  "rock": {
+    "type": "texture",
+    "pack": "costa",
+    "files": {
+      "color": "/assets/rock.color.2f3a4c18ad.ktx2",
+      "normal": "/assets/rock.normal.089d896bda.ktx2",
+      "orm": "/assets/rock.orm.ea12510732.ktx2"
+    }
+  },
+  "concrete": {
+    "type": "texture",
+    "pack": "core",
+    "files": {
+      "color": "/assets/concrete.color.8db83bcf6a.ktx2",
+      "normal": "/assets/concrete.normal.ae014fc3e0.ktx2",
+      "orm": "/assets/concrete.orm.ecbd865187.ktx2"
+    }
+  },
+  "facade": {
+    "type": "texture",
+    "pack": "neon",
+    "files": {
+      "color": "/assets/facade.color.57e849f033.ktx2",
+      "normal": "/assets/facade.normal.18bf43081e.ktx2",
+      "orm": "/assets/facade.orm.119981378f.ktx2",
+      "emissive": "/assets/facade.emissive.a4419b673e.ktx2"
+    }
+  },
+  "metal": {
+    "type": "texture",
+    "pack": "core",
+    "files": {
+      "color": "/assets/metal.color.a6f03d2fd8.ktx2",
+      "normal": "/assets/metal.normal.cc4e812b1e.ktx2",
+      "orm": "/assets/metal.orm.9965575ff1.ktx2"
+    }
+  },
+  "lamp": {
+    "type": "model",
+    "pack": "neon",
+    "files": {
+      "lod0": "/assets/lamp.lod0.b565660f07.glb",
+      "lod1": "/assets/lamp.lod1.8d077eb747.glb",
+      "tris": 5997,
+      "trisLod1": 1798
+    }
+  },
+  "rocks": {
+    "type": "model",
+    "pack": "costa",
+    "files": {
+      "lod0": "/assets/rocks.lod0.53d0165991.glb",
+      "lod1": "/assets/rocks.lod1.4df880f7eb.glb",
+      "tris": 9028,
+      "trisLod1": 2796
+    }
+  },
+  "tree": {
+    "type": "model",
+    "pack": "costa",
+    "files": {
+      "lod0": "/assets/tree.lod0.87ec4663a0.glb",
+      "lod1": "/assets/tree.lod1.a56c79fd1d.glb",
+      "tris": 14218,
+      "trisLod1": 4737
+    }
+  }
+}

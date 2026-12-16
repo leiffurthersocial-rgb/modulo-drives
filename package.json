@@ -16,8 +16,9 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "check:network": "node scripts/check-network.ts",
-    "assets:fetch": "tsx scripts/assets/fetch.ts",
+    "assets:fetch": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx scripts/assets/fetch.ts",
     "assets:process": "tsx scripts/assets/process.ts",
+    "assets:fonts": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx scripts/assets/fonts.ts",
     "assets:credits": "tsx scripts/assets/credits.ts"
   },
   "dependencies": {

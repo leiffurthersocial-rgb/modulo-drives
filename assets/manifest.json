@@ -1,0 +1,22 @@
+{
+  "$comment": "Source of truth for every third-party asset. Only entries listed here are downloaded. Licence must be CC0 or CC-BY (with attribution).",
+  "userAgent": "modulo-drives-build/1.0",
+  "assets": [
+    { "id": "sky_costa", "source": "polyhaven", "sourceId": "belfast_sunset_puresky", "type": "hdri", "resolution": "2k", "licence": "CC0-1.0", "author": "Greg Zaal, Dimitrios Savva, Jarod Guest", "pageUrl": "https://polyhaven.com/a/belfast_sunset_puresky", "use": "Costa Dorada golden-hour sky + IBL", "pack": "costa" },
+    { "id": "sky_neon", "source": "polyhaven", "sourceId": "kloppenheim_02_puresky", "type": "hdri", "resolution": "1k", "licence": "CC0-1.0", "author": "Greg Zaal, Jarod Guest", "pageUrl": "https://polyhaven.com/a/kloppenheim_02_puresky", "use": "Neon Grid night sky + IBL", "pack": "neon" },
+    { "id": "studio", "source": "polyhaven", "sourceId": "studio_small_09", "type": "hdri", "resolution": "1k", "licence": "CC0-1.0", "author": "Sergej Majboroda", "pageUrl": "https://polyhaven.com/a/studio_small_09", "use": "Garage/showroom reflections", "pack": "core" },
+
+    { "id": "asphalt", "source": "polyhaven", "sourceId": "asphalt_track", "type": "texture", "resolution": "2k", "maps": ["Diffuse", "nor_gl", "arm"], "licence": "CC0-1.0", "author": "Dimitrios Savva", "pageUrl": "https://polyhaven.com/a/asphalt_track", "use": "Race surface (both tracks)", "pack": "core" },
+    { "id": "sand", "source": "polyhaven", "sourceId": "coast_sand_01", "type": "texture", "resolution": "1k", "maps": ["Diffuse", "nor_gl", "arm"], "licence": "CC0-1.0", "author": "Rob Tuytel", "pageUrl": "https://polyhaven.com/a/coast_sand_01", "use": "Beach and runoff", "pack": "costa" },
+    { "id": "grass", "source": "polyhaven", "sourceId": "aerial_grass_rock", "type": "texture", "resolution": "1k", "maps": ["Diffuse", "nor_gl", "arm"], "licence": "CC0-1.0", "author": "Rob Tuytel", "pageUrl": "https://polyhaven.com/a/aerial_grass_rock", "use": "Coastal scrubland terrain", "pack": "costa" },
+    { "id": "rock", "source": "polyhaven", "sourceId": "rock_face_03", "type": "texture", "resolution": "1k", "maps": ["Diffuse", "nor_gl", "arm"], "licence": "CC0-1.0", "author": "Dario Barresi, Rico Cilliers", "pageUrl": "https://polyhaven.com/a/rock_face_03", "use": "Cliff faces and cuttings", "pack": "costa" },
+    { "id": "concrete", "source": "polyhaven", "sourceId": "concrete_floor_02", "type": "texture", "resolution": "1k", "maps": ["Diffuse", "nor_gl", "arm"], "licence": "CC0-1.0", "author": "Rob Tuytel", "pageUrl": "https://polyhaven.com/a/concrete_floor_02", "use": "Sidewalks, barriers, pit wall", "pack": "core" },
+
+    { "id": "facade", "source": "ambientcg", "sourceId": "Facade021A", "type": "texture", "resolution": "1K-JPG", "licence": "CC0-1.0", "author": "ambientCG (Lennart Demes)", "pageUrl": "https://ambientcg.com/a/Facade021A", "use": "Neon Grid building facades", "pack": "neon" },
+    { "id": "metal", "source": "ambientcg", "sourceId": "MetalPlates006", "type": "texture", "resolution": "1K-JPG", "licence": "CC0-1.0", "author": "ambientCG (Lennart Demes)", "pageUrl": "https://ambientcg.com/a/MetalPlates006", "use": "Guardrails and gantries", "pack": "core" },
+
+    { "id": "lamp", "source": "polyhaven", "sourceId": "street_lamp_01", "type": "model", "resolution": "1k", "maxTris": 6000, "licence": "CC0-1.0", "author": "Josh Dean", "pageUrl": "https://polyhaven.com/a/street_lamp_01", "use": "Neon Grid street lamps (instanced)", "pack": "neon" },
+    { "id": "rocks", "source": "polyhaven", "sourceId": "coast_rocks_05", "type": "model", "resolution": "1k", "maxTris": 9000, "licence": "CC0-1.0", "author": "Rob Tuytel", "pageUrl": "https://polyhaven.com/a/coast_rocks_05", "use": "Costa Dorada shoreline boulders (instanced)", "pack": "costa" },
+    { "id": "tree", "source": "polyhaven", "sourceId": "island_tree_02", "type": "model", "resolution": "1k", "maxTris": 14000, "licence": "CC0-1.0", "author": "Rob Tuytel, Rico Cilliers", "pageUrl": "https://polyhaven.com/a/island_tree_02", "use": "Costa Dorada coastal trees (instanced)", "pack": "costa" }
+  ]
+}

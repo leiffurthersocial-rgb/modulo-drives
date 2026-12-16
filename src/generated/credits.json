@@ -1,0 +1,132 @@
+[
+  {
+    "id": "sky_costa",
+    "title": "belfast_sunset_puresky",
+    "source": "Poly Haven",
+    "author": "Greg Zaal, Dimitrios Savva, Jarod Guest",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/belfast_sunset_puresky",
+    "use": "Costa Dorada golden-hour sky + IBL",
+    "attributionRequired": false
+  },
+  {
+    "id": "sky_neon",
+    "title": "kloppenheim_02_puresky",
+    "source": "Poly Haven",
+    "author": "Greg Zaal, Jarod Guest",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/kloppenheim_02_puresky",
+    "use": "Neon Grid night sky + IBL",
+    "attributionRequired": false
+  },
+  {
+    "id": "studio",
+    "title": "studio_small_09",
+    "source": "Poly Haven",
+    "author": "Sergej Majboroda",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/studio_small_09",
+    "use": "Garage/showroom reflections",
+    "attributionRequired": false
+  },
+  {
+    "id": "asphalt",
+    "title": "asphalt_track",
+    "source": "Poly Haven",
+    "author": "Dimitrios Savva",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/asphalt_track",
+    "use": "Race surface (both tracks)",
+    "attributionRequired": false
+  },
+  {
+    "id": "sand",
+    "title": "coast_sand_01",
+    "source": "Poly Haven",
+    "author": "Rob Tuytel",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/coast_sand_01",
+    "use": "Beach and runoff",
+    "attributionRequired": false
+  },
+  {
+    "id": "grass",
+    "title": "aerial_grass_rock",
+    "source": "Poly Haven",
+    "author": "Rob Tuytel",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/aerial_grass_rock",
+    "use": "Coastal scrubland terrain",
+    "attributionRequired": false
+  },
+  {
+    "id": "rock",
+    "title": "rock_face_03",
+    "source": "Poly Haven",
+    "author": "Dario Barresi, Rico Cilliers",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/rock_face_03",
+    "use": "Cliff faces and cuttings",
+    "attributionRequired": false
+  },
+  {
+    "id": "concrete",
+    "title": "concrete_floor_02",
+    "source": "Poly Haven",
+    "author": "Rob Tuytel",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/concrete_floor_02",
+    "use": "Sidewalks, barriers, pit wall",
+    "attributionRequired": false
+  },
+  {
+    "id": "facade",
+    "title": "Facade021A",
+    "source": "ambientCG",
+    "author": "ambientCG (Lennart Demes)",
+    "licence": "CC0-1.0",
+    "url": "https://ambientcg.com/a/Facade021A",
+    "use": "Neon Grid building facades",
+    "attributionRequired": false
+  },
+  {
+    "id": "metal",
+    "title": "MetalPlates006",
+    "source": "ambientCG",
+    "author": "ambientCG (Lennart Demes)",
+    "licence": "CC0-1.0",
+    "url": "https://ambientcg.com/a/MetalPlates006",
+    "use": "Guardrails and gantries",
+    "attributionRequired": false
+  },
+  {
+    "id": "lamp",
+    "title": "street_lamp_01",
+    "source": "Poly Haven",
+    "author": "Josh Dean",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/street_lamp_01",
+    "use": "Neon Grid street lamps (instanced)",
+    "attributionRequired": false
+  },
+  {
+    "id": "rocks",
+    "title": "coast_rocks_05",
+    "source": "Poly Haven",
+    "author": "Rob Tuytel",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/coast_rocks_05",
+    "use": "Costa Dorada shoreline boulders (instanced)",
+    "attributionRequired": false
+  },
+  {
+    "id": "tree",
+    "title": "island_tree_02",
+    "source": "Poly Haven",
+    "author": "Rob Tuytel, Rico Cilliers",
+    "licence": "CC0-1.0",
+    "url": "https://polyhaven.com/a/island_tree_02",
+    "use": "Costa Dorada coastal trees (instanced)",
+    "attributionRequired": false
+  }
+]
