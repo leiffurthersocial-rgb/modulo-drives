@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vercel/
+.env*
+*.log
+# raw downloaded assets (processed outputs are tracked per the storage decision)
+assets/raw/
+.cache/
+playwright-report/
+test-results/
