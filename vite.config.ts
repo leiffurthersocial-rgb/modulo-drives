@@ -7,7 +7,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 2500,
     rollupOptions: {
       output: {
-        manualChunks(id) {
+        manualChunks(id: string) {
           if (id.includes('@dimforge/rapier3d')) return 'rapier';
           if (id.includes('node_modules/three')) return 'three';
           return undefined;

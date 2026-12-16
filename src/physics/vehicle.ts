@@ -9,9 +9,9 @@
  * Local frame: +Z forward, +Y up, +X left.
  */
 import type RAPIER_NS from '@dimforge/rapier3d-compat';
-import { clamp, damp, DEG, lerp, smoothstep } from '../core/math.ts';
+import { clamp, damp, DEG, smoothstep } from '../core/math.ts';
 import { autoShift, driveForce, engineBrakeForce, GT_ENGINE, rpmFromSpeed, type EngineSpec } from './drivetrain.ts';
-import { combine, lateralForce, type SurfaceInfo, SURFACES } from './tyre.ts';
+import { combine, lateralForce, PEAK_SLIP_ANGLE, type SurfaceInfo, SURFACES } from './tyre.ts';
 import { GROUP_CAR, QUERY_GROUND, R, type PhysicsWorld } from './world.ts';
 import type { ActionState } from '../input/input.ts';
 
@@ -33,16 +33,18 @@ export interface VehicleSpec {
   handbrakeForce: number;
   cdA: number;
   clA: number;
+  /** Arcade stability: rear tyre μ multiplier (>1 = more stable). */
+  rearGripBias: number;
   engine: EngineSpec;
 }
 
 export const GT_SPEC: VehicleSpec = {
   mass: 1300,
   halfExtents: [0.92, 0.32, 2.2],
-  colliderOffsetY: 0.12,
+  colliderOffsetY: 0.2,
   wheelBase: [1.36, -1.32],
   trackHalf: 0.8,
-  hardPointY: -0.14,
+  hardPointY: 0.12,
   wheelRadius: 0.34,
   restLength: 0.3,
   frequency: [2.0, 2.1],
@@ -54,6 +56,7 @@ export const GT_SPEC: VehicleSpec = {
   handbrakeForce: 7000,
   cdA: 0.82,
   clA: 1.1,
+  rearGripBias: 1.08,
   engine: GT_ENGINE,
 };
 
@@ -117,9 +120,13 @@ export class Vehicle {
   slipAngle = 0; // body slip (rad)
   yawRate = 0;
   steerAngle = 0;
+  /** Current steering lock (rad) after the speed-sensitive limit. */
+  steerLimit = 0.5;
   throttle = 0;
   brake = 0;
   boostActive = false;
+  /** Grid hold: brakes locked, engine free to rev (countdown). */
+  hold = false;
   boostMeter = 0.35;
   driftScore = 0;
   airborne = 0; // seconds with no wheel contact
@@ -143,7 +150,7 @@ export class Vehicle {
         .setTranslation(position.x, position.y, position.z)
         .setRotation({ x: 0, y: half, z: 0, w: cw })
         .setCcdEnabled(true)
-        .setLinearDamping(0.02)
+        .setLinearDamping(0)
         .setAngularDamping(0.25)
         .setCanSleep(false),
     );
@@ -199,6 +206,9 @@ export class Vehicle {
     const spec = this.spec;
     const body = this.body;
     const RAP = R();
+    // Rapier forces persist across steps until reset.
+    body.resetForces(false);
+    body.resetTorques(false);
     const rot = body.rotation();
     const pos = body.translation();
     const linvel = body.linvel();
@@ -223,7 +233,10 @@ export class Vehicle {
     // --- inputs → throttle/brake/reverse
     let throttle = input.throttle;
     let brake = input.brake;
-    if (this.gear >= 0 && brake > 0.3 && fwdSpeed < 0.8 && throttle < 0.1) {
+    if (this.hold) {
+      brake = 1;
+      this.reverseHold = 0;
+    } else if (this.gear >= 0 && brake > 0.3 && fwdSpeed < 0.8 && throttle < 0.1) {
       this.reverseHold += dt;
       if (this.reverseHold > 0.25) this.gear = -1;
     } else this.reverseHold = 0;
@@ -233,7 +246,15 @@ export class Vehicle {
     }
 
     // --- steering with assists
-    const steerLimit = this.assists.steering ? lerp(spec.maxSteer, spec.minSteerAtSpeed, smoothstep(5, 62, absSpeed)) : lerp(spec.maxSteer, spec.minSteerAtSpeed * 1.4, smoothstep(5, 70, absSpeed));
+    // Grip-limited steering: kinematic angle for ~1.15 g at this speed plus the tyre's peak
+    // slip angle, so full lock sits at the limit instead of far past it (see RESEARCH §2.4).
+    const wheelBase = spec.wheelBase[0] - spec.wheelBase[1];
+    const v2s = Math.max(absSpeed * absSpeed, 1);
+    const gripLimit = Math.atan((wheelBase * 1.15 * 9.81) / v2s) + PEAK_SLIP_ANGLE * 0.85;
+    const steerLimit = this.assists.steering
+      ? clamp(gripLimit, spec.minSteerAtSpeed * 0.6, spec.maxSteer)
+      : clamp(gripLimit * 1.6, spec.minSteerAtSpeed, spec.maxSteer);
+    this.steerLimit = steerLimit;
     let steerTarget = -input.steer * steerLimit; // +steer input = right = negative yaw about +Y
     if (this.assists.counterSteer && absSpeed > 4 && fwdSpeed > 0) {
       // Point the front wheels along the direction of travel when the rear steps out.
@@ -245,7 +266,7 @@ export class Vehicle {
     this.steerAngle = damp(this.steerAngle, steerTarget, 18, dt);
 
     // --- boost
-    const wantsBoost = input.boost && this.boostMeter > 0.01 && throttle > 0.2;
+    const wantsBoost = !this.hold && input.boost && this.boostMeter > 0.01 && throttle > 0.2;
     this.boostActive = wantsBoost;
     if (wantsBoost) this.boostMeter = Math.max(0, this.boostMeter - dt * 0.22);
 
@@ -277,6 +298,7 @@ export class Vehicle {
     const shifting = this.shiftTimer > 0;
     let drive = shifting ? 0 : driveForce(eng, Math.min(this.rpm, wheelRpm > eng.idleRpm ? wheelRpm : this.rpm), throttle, this.gear);
     if (this.boostActive) drive *= 1.35;
+    if (this.hold) drive = 0;
     if (this.gear < 0) drive = -drive * (fwdSpeed < -9 ? 0 : 1);
     const engineBrake = throttle < 0.05 && this.gear >= 0 ? engineBrakeForce(eng, this.rpm, this.gear) : 0;
     this.throttle = throttle;
@@ -357,7 +379,7 @@ export class Vehicle {
       const vLong = dot(this.vel, this.wFwd);
       const vLat = dot(this.vel, this.wRight);
 
-      const mu = w.surface.mu * this.gripScale;
+      const mu = w.surface.mu * this.gripScale * (w.front ? 1 : spec.rearGripBias);
       const peak = mu * fz;
 
       // longitudinal demand
@@ -376,14 +398,14 @@ export class Vehicle {
       // rolling resistance
       fx -= Math.sign(vLong) * Math.min(w.surface.rolling * fz, Math.abs(vLong) * cornerMass / dt);
 
-      // traction control: cap rear drive demand to available grip
-      if (!w.front && this.assists.traction && drive > 0 && !input.handbrake) {
-        const avail = peak * 0.98;
-        if (fx > avail) fx = avail;
-      }
-
       let fy = lateralForce(vLong, vLat, peak, cornerMass, dt);
       if (!w.front && input.handbrake) fy *= 0.5;
+
+      // traction control: leave the lateral force the tyre needs inside the friction circle
+      if (!w.front && this.assists.traction && drive > 0 && !input.handbrake && fx > 0) {
+        const avail = Math.max(peak * 0.3, Math.sqrt(Math.max(0, (peak * 0.96) ** 2 - fy * fy)));
+        if (fx > avail) fx = avail;
+      }
 
       const res = combine(fx, fy, peak);
       w.saturation = res.saturation;
@@ -429,7 +451,7 @@ export class Vehicle {
       const err = this.yawRate - target;
       const allow = input.handbrake ? 0.9 : 0.35;
       if (Math.abs(err) > allow) {
-        const tq = -(err - Math.sign(err) * allow) * 2600;
+        const tq = -(err - Math.sign(err) * allow) * 9000;
         body.addTorque({ x: this.up.x * tq, y: this.up.y * tq, z: this.up.z * tq }, true);
       }
     }

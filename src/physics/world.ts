@@ -29,11 +29,18 @@ export const QUERY_GROUND = (0xffff << 16) | 0x0001;
 export class PhysicsWorld {
   readonly world: RAPIER_NS.World;
   private surfaces = new Map<number, SurfaceInfo>();
+  readonly events: RAPIER_NS.EventQueue;
 
   constructor() {
     const RAP = R();
     this.world = new RAP.World({ x: 0, y: -9.81, z: 0 });
     this.world.integrationParameters.numSolverIterations = 4;
+    this.events = new RAP.EventQueue(true);
+  }
+
+  /** Drain contact-force events since the last call: (collider1, collider2, force magnitude, direction). */
+  drainImpacts(fn: (h1: number, h2: number, force: number, dir: { x: number; y: number; z: number }) => void): void {
+    this.events.drainContactForceEvents((e) => fn(e.collider1(), e.collider2(), e.totalForceMagnitude(), e.maxForceDirection()));
   }
 
   setSurface(collider: RAPIER_NS.Collider, name: keyof typeof SURFACES): void {
@@ -46,7 +53,7 @@ export class PhysicsWorld {
 
   step(dt: number): void {
     this.world.timestep = dt;
-    this.world.step();
+    this.world.step(this.events);
   }
 
   /** Trimesh collider from flat arrays (static). */
@@ -71,6 +78,7 @@ export class PhysicsWorld {
   }
 
   dispose(): void {
+    this.events.free();
     this.world.free();
   }
 }

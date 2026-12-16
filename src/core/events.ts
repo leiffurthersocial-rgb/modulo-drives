@@ -18,7 +18,7 @@ export interface GameEvents extends Record<string, unknown> {
   lap: { carIndex: number; lap: number; timeMs: number; best: boolean };
   gate: { lap: number; label: string };
   finish: { carIndex: number; position: number };
-  impact: { strength: number; x: number; y: number; z: number };
+  impact: { strength: number; x: number; y: number; z: number; player: boolean };
   shift: { gear: number; up: boolean };
   countdown: { value: number };
   boost: { active: boolean };
