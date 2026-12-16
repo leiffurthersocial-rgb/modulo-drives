@@ -287,11 +287,11 @@ export function createCarModel(livery: Livery): CarModel {
     return m;
   };
   // splitter, side skirts, diffuser, wheel wells
-  add(new THREE.BoxGeometry(1.5, 0.035, 0.36), trim, 0, 0.3, L - 0.2);
-  add(new THREE.BoxGeometry(1.46, 0.02, 0.05), accent, 0, 0.285, L - 0.03);
+  add(new THREE.BoxGeometry(1.22, 0.035, 0.34), trim, 0, 0.3, L - 0.36);
+  add(new THREE.BoxGeometry(1.18, 0.02, 0.05), accent, 0, 0.285, L - 0.2);
   for (const s of [1, -1]) add(new THREE.BoxGeometry(0.05, 0.06, 1.7), trim, s * 0.83, 0.285, (WF + WR) / 2);
-  add(new THREE.BoxGeometry(1.5, 0.16, 0.4), trim, 0, 0.36, -L + 0.2, 0, 0.35);
-  for (let k = -2; k <= 2; k++) add(new THREE.BoxGeometry(0.015, 0.14, 0.38), trim, k * 0.28, 0.34, -L + 0.2, 0, 0.35);
+  add(new THREE.BoxGeometry(1.3, 0.14, 0.38), trim, 0, 0.36, -L + 0.26, 0, 0.35);
+  for (let k = -2; k <= 2; k++) add(new THREE.BoxGeometry(0.015, 0.14, 0.38), trim, k * 0.25, 0.34, -L + 0.26, 0, 0.35);
   for (const wz of [WF, WR]) for (const s of [1, -1]) {
     const well = new THREE.Mesh(new THREE.CylinderGeometry(ARCH_R - 0.01, ARCH_R - 0.01, 0.42, 24, 1, true, 0, Math.PI), trim);
     well.material = trim;
@@ -301,7 +301,7 @@ export function createCarModel(livery: Livery): CarModel {
     root.add(well);
   }
   // front face: lower intake + slim LED headlight blades set into the nose
-  add(new THREE.BoxGeometry(0.9, 0.11, 0.06), trim, 0, 0.42, L - 0.02);
+  add(new THREE.BoxGeometry(0.86, 0.11, 0.06), trim, 0, 0.42, L - 0.06);
   for (const s of [1, -1]) {
     add(new THREE.BoxGeometry(0.34, 0.11, 0.06), trim, s * 0.5, 0.5, L - 0.06, s * -0.28, 0, 0, false);
     add(new THREE.BoxGeometry(0.3, 0.035, 0.07), head, s * 0.5, 0.52, L - 0.05, s * -0.28, 0, 0, false);

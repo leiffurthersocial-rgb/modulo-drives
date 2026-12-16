@@ -24,7 +24,7 @@ export async function createRenderer(canvas: HTMLCanvasElement): Promise<RenderC
   renderer.toneMappingExposure = 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // PCF soft is removed in WebGPURenderer; Lighting sets shadow.radius for softness
 
   const ctx: RenderContext = {
     renderer,

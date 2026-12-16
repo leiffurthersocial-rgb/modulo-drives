@@ -10,6 +10,8 @@ import { loadHDR, type Progress } from './assets.ts';
 export interface Mood {
   hdr: string;
   envIntensity: number;
+  /** Optional peak clamp on HDRI texels (before intensity), so point sources in the sky don't print hard highlights on glossy paint/glass. */
+  hdrClamp?: number;
   bgIntensity: number;
   sunColor: number;
   sunIntensity: number;
@@ -31,7 +33,7 @@ export const MOODS: Record<'golden' | 'night' | 'studio', Mood> = {
   },
   night: {
     // Poly Haven night skies are exposure-normalised to daylight levels: scale them down to real night.
-    hdr: 'sky_neon', envIntensity: 0.07, bgIntensity: 0.045, sunColor: 0x8fa6ff, sunIntensity: 0.32,
+    hdr: 'sky_neon', hdrClamp: 12, envIntensity: 0.07, bgIntensity: 0.045, sunColor: 0x8fa6ff, sunIntensity: 0.32,
     sunDir: [0.35, 0.75, 0.25], hemiSky: 0x1c2550, hemiGround: 0x0a0610, hemiIntensity: 0.22,
     fogColor: 0x0a0d1c, fogDensity: 0.0045, bgRotation: 0,
   },
@@ -123,8 +125,23 @@ export function findSunDirection(tex: THREE.DataTexture): THREE.Vector3 | null {
   return dir.normalize();
 }
 
+/** Clamp HDR texels in place (idempotent). Works on half-float or float data. */
+export function clampHdr(tex: THREE.DataTexture, max: number): void {
+  const img = tex.image as { data?: Uint16Array | Float32Array };
+  const data = img?.data;
+  if (!data) return;
+  if (data instanceof Uint16Array) {
+    const maxH = THREE.DataUtils.toHalfFloat(max);
+    for (let i = 0; i < data.length; i++) if (THREE.DataUtils.fromHalfFloat(data[i]!) > max) data[i] = maxH;
+  } else {
+    for (let i = 0; i < data.length; i++) if (data[i]! > max) data[i] = max;
+  }
+  tex.needsUpdate = true;
+}
+
 export async function applySky(scene: THREE.Scene, mood: Mood, progress?: Progress): Promise<THREE.Texture> {
   const tex = await loadHDR(mood.hdr, progress);
+  if (mood.hdrClamp) clampHdr(tex as THREE.DataTexture, mood.hdrClamp);
   scene.environment = tex;
   scene.environmentIntensity = mood.envIntensity;
   if (mood.bgIntensity > 0) {

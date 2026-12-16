@@ -8,7 +8,7 @@
 import * as THREE from 'three/webgpu';
 import {
   pass, mrt, output, velocity, uniform, float, vec3, vec4, mix, uv, dot, smoothstep, length, renderOutput,
-  convertToTexture, int, hash, time, screenUV, screenCoordinate, clamp, max,
+  convertToTexture, int, hash, time, screenUV, screenCoordinate, clamp, max, min,
 } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
@@ -26,12 +26,14 @@ export interface Grade {
   vignette: number;
   bloomStrength: number;
   bloomThreshold: number;
+  /** Max HDR value fed to bloom (emissives still glow, speculars don't flood). */
+  bloomClamp: number;
 }
 
 export const GRADES: Record<'golden' | 'night' | 'studio', Grade> = {
-  golden: { exposure: 0.9, contrast: 1.12, saturation: 1.15, lift: [0.008, 0.012, 0.022], gain: [1.07, 1.0, 0.9], vignette: 0.34, bloomStrength: 0.25, bloomThreshold: 0.85 },
-  night: { exposure: 1.15, contrast: 1.12, saturation: 1.18, lift: [0.0, 0.006, 0.02], gain: [0.98, 1.0, 1.06], vignette: 0.4, bloomStrength: 0.5, bloomThreshold: 0.6 },
-  studio: { exposure: 1.0, contrast: 1.05, saturation: 1.05, lift: [0.004, 0.004, 0.006], gain: [1.0, 1.0, 1.0], vignette: 0.38, bloomStrength: 0.15, bloomThreshold: 0.9 },
+  golden: { exposure: 0.9, contrast: 1.12, saturation: 1.15, lift: [0.008, 0.012, 0.022], gain: [1.07, 1.0, 0.9], vignette: 0.34, bloomStrength: 0.16, bloomThreshold: 10, bloomClamp: 30 },
+  night: { exposure: 1.15, contrast: 1.12, saturation: 1.18, lift: [0.0, 0.006, 0.02], gain: [0.98, 1.0, 1.06], vignette: 0.4, bloomStrength: 0.55, bloomThreshold: 0.7, bloomClamp: 10 },
+  studio: { exposure: 1.0, contrast: 1.05, saturation: 1.05, lift: [0.004, 0.004, 0.006], gain: [1.0, 1.0, 1.0], vignette: 0.38, bloomStrength: 0.12, bloomThreshold: 8, bloomClamp: 20 },
 };
 
 export class PostStack {
@@ -44,6 +46,7 @@ export class PostStack {
   readonly lift = uniform(new THREE.Vector3());
   readonly gain = uniform(new THREE.Vector3(1, 1, 1));
   readonly vignette = uniform(0.3);
+  readonly bloomClamp = uniform(3);
   /** Extra flash (impacts, boost) added in display space. */
   readonly flash = uniform(new THREE.Vector3());
   private bloomNode: ReturnType<typeof bloom> | null = null;
@@ -69,9 +72,13 @@ export class PostStack {
     this.lift.value.set(...g.lift);
     this.gain.value.set(...g.gain);
     this.vignette.value = g.vignette;
+    this.bloomClamp.value = g.bloomClamp;
+    // Debug: ?bloom=strength,threshold,clamp overrides the grade's bloom for tuning.
+    const dbg = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('bloom')?.split(',').map(Number) : undefined;
+    if (dbg?.length === 3) this.bloomClamp.value = dbg[2]!;
     if (this.bloomNode) {
-      this.bloomNode.strength.value = g.bloomStrength;
-      this.bloomNode.threshold.value = g.bloomThreshold;
+      this.bloomNode.strength.value = dbg?.[0] ?? g.bloomStrength;
+      this.bloomNode.threshold.value = dbg?.[1] ?? g.bloomThreshold;
     }
   }
 
@@ -82,9 +89,11 @@ export class PostStack {
     const depth = scenePass.getTextureNode('depth');
     const vel = scenePass.getTextureNode('velocity');
 
+    // Debug: ?nopost=bloom,ao,traa,mb disables individual passes for A/B checks.
+    const off = new Set((typeof location !== 'undefined' ? new URLSearchParams(location.search).get('nopost') ?? '' : '').split(','));
     type V4 = ReturnType<typeof vec4>;
     let beauty = color as unknown as V4;
-    if (preset.ao) {
+    if (preset.ao && !off.has('ao')) {
       const aoPass = ao(depth, null as unknown as THREE.Node, this.camera);
       aoPass.resolutionScale = 0.5;
       aoPass.radius.value = 0.6;
@@ -92,13 +101,15 @@ export class PostStack {
       const occ = aoPass.getTextureNode().sample(screenUV).r;
       beauty = vec4(color.rgb.mul(mix(float(1), occ, 0.85)), color.a) as unknown as V4;
     }
-    if (preset.traa) beauty = traa(beauty, depth, vel, this.camera) as unknown as V4;
-    if (preset.motionBlurSamples > 0) {
+    if (preset.traa && !off.has('traa')) beauty = traa(beauty, depth, vel, this.camera) as unknown as V4;
+    if (preset.motionBlurSamples > 0 && !off.has('mb')) {
       const tex = convertToTexture(beauty);
       beauty = motionBlur(tex, vel.xy.mul(this.blurAmount), int(preset.motionBlurSamples)) as unknown as V4;
     }
-    if (preset.bloom) {
-      this.bloomNode = bloom(beauty, this.grade.bloomStrength, 0.35, this.grade.bloomThreshold);
+    if (preset.bloom && !off.has('bloom')) {
+      // Clamp the bloom input: clearcoat speculars reach very large HDR values and
+      // would otherwise smear a veil over the whole frame.
+      this.bloomNode = bloom(vec4(min(beauty.rgb, vec3(this.bloomClamp)), 1), this.grade.bloomStrength, 0.2, this.grade.bloomThreshold);
       beauty = vec4(beauty.rgb.add(this.bloomNode.rgb), 1) as unknown as V4;
     } else this.bloomNode = null;
 
@@ -115,7 +126,7 @@ export class PostStack {
     c = c.add(grain).add(this.flash);
     const graded = vec4(clamp(max(c, vec3(0)), 0, 1), 1);
     // Without TRAA, finish with FXAA (cheap edge AA for Low).
-    this.pipeline.outputNode = preset.traa ? graded : fxaa(graded);
+    this.pipeline.outputNode = preset.traa && !off.has('traa') ? graded : fxaa(graded);
     this.pipeline.needsUpdate = true;
     this.setGrade(this.grade);
   }

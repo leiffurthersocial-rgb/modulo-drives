@@ -125,13 +125,13 @@ h2.heading { font: 800 clamp(30px, 4vw, 52px)/1 'Saira', sans-serif; text-transf
 .medal.gold { background: var(--gold); } .medal.silver { background: var(--silver); } .medal.bronze { background: var(--bronze); } .medal.none { background: var(--line); }
 
 /* garage */
-.garage-panel { position: fixed; left: calc(6vw + var(--safe-l)); bottom: calc(70px + var(--safe-b)); width: min(420px, 88vw); }
+.garage-panel { position: fixed; left: calc(6vw + var(--safe-l) - 26px); bottom: calc(70px + var(--safe-b)); width: min(472px, 92vw); padding: 22px 26px 6px; background: linear-gradient(100deg, rgba(10,12,17,0.82), rgba(10,12,17,0.55)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-left: 2px solid var(--accent); }
 .livery-name { font: 800 40px/1 'Saira', sans-serif; text-transform: uppercase; font-stretch: 110%; margin: 0 0 4px; }
 .swatches { display: flex; gap: 8px; margin: 14px 0 22px; }
 .swatch { width: 34px; height: 34px; transform: skewX(var(--skew)); border: 2px solid transparent; cursor: pointer; }
 .swatch.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--ink) inset; }
-.stats { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 14px; align-items: center; font: 600 12px/1 'Saira'; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 22px; }
-.stats .bar { height: 4px; background: var(--line); }
+.stats { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 14px; align-items: center; font: 600 12px/1 'Saira'; letter-spacing: 0.16em; text-transform: uppercase; color: #b9bfcc; margin-bottom: 22px; }
+.stats .bar { height: 4px; background: rgba(255,255,255,0.14); }
 .stats .bar i { display: block; height: 100%; background: var(--text); }
 .stats span:nth-child(3n) { color: var(--text); font-variant-numeric: tabular-nums; }
 
